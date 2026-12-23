@@ -18,3 +18,7 @@ FROM Batch B1
 INNER JOIN Batch B2
     ON B1.Trainer_ID = B2.Trainer_ID
 WHERE B1.Batch_ID < B2.Batch_ID;
+
+-- 11. Insert a new batch record
+INSERT INTO Batch
+VALUES (104, 'Python Full Stack', 1, 1);

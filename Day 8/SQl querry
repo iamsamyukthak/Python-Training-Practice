@@ -1,0 +1,130 @@
+Day 8 :
+1) Coursewise enrollment summery
+2) Trainer wise batch summery
+3) Learner-wise average assessment score
+Queries : 
+1)
+SELECT c.course_id, c.course_name, COUNT(e.enrollment_id) AS total_enrollments
+FROM Course c
+LEFT JOIN Batch b ON c.course_id = b.course_id
+LEFT JOIN Enrollment e ON b.batch_id = e.batch_id
+GROUP BY c.course_id, c.course_name
+ORDER BY total_enrollments DESC;
+
++-----------+---------------------+-------------------+
+| course_id | course_name         | total_enrollments |
++-----------+---------------------+-------------------+
+|       101 | Java Programming    |                 2 |
+|       103 | Web Development     |                 2 |
+|       102 | Python Programming  |                 1 |
+|       104 | Data Science        |                 1 |
+|       105 | Database Management |                 0 |
++-----------+---------------------+-------------------+
+5 rows in set (0.01 sec)
+
+2)
+SELECT t.Trainer_ID, t.Trainer_Name, COUNT(b.batch_id) AS total_batches
+FROM Trainer t
+LEFT JOIN Batch b ON t.Trainer_ID = b.trainer_id
+GROUP BY t.Trainer_ID, t.Trainer_Name
+ORDER BY total_batches DESC;
++------------+--------------+---------------+
+| Trainer_ID | Trainer_Name | total_batches |
++------------+--------------+---------------+
+|          1 | Karthik      |             2 |
+|          2 | Meena        |             2 |
+|          3 | Suresh       |             1 |
++------------+--------------+---------------+
+3 rows in set (0.00 sec)
+3)
+SELECT l.Learner_ID, l.Learner_Name, AVG(a.Score) AS average_score
+FROM Learner l
+LEFT JOIN Assessment_Score a ON l.Learner_ID = a.Learner_ID
+GROUP BY l.Learner_ID, l.Learner_Name
+ORDER BY average_score DESC;
++------------+--------------+---------------+
+| Learner_ID | Learner_Name | average_score |
++------------+--------------+---------------+
+|        104 | Priya        |       90.0000 |
+|        101 | Arun         |       85.0000 |
+|        102 | Anita        |       72.0000 |
+|        105 | Sneha        |       60.0000 |
+|        103 | Rahul        |       45.0000 |
++------------+--------------+---------------+
+5 rows in set (0.00 sec)
+
+--Row Number
+mysql> SELECT L.Learner_Name, A.Score,
+    -> ROW_NUMBER() OVER (ORDER BY A.Score DESC) AS `Row_Number`
+    -> FROM Learner L
+    -> JOIN Assessment_Score A
+    -> ON L.Learner_ID = A.Learner_ID;
++--------------+-------+------------+
+| Learner_Name | Score | Row_Number |
++--------------+-------+------------+
+| Priya        |    90 |          1 |
+| Arun         |    85 |          2 |
+| Anita        |    72 |          3 |
+| Sneha        |    60 |          4 |
+| Rahul        |    45 |          5 |
++--------------+-------+------------+
+5 rows in set (0.02 sec)
+
+2)
+mysql> SELECT L.Learner_Name, A.Score,
+    -> DENSE_RANK() OVER (ORDER BY A.Score DESC) AS `Dense_Rank`
+    -> FROM Learner L
+    -> JOIN Assessment_Score A
+    -> ON L.Learner_ID = A.Learner_ID;
++--------------+-------+------------+
+| Learner_Name | Score | Dense_Rank |
++--------------+-------+------------+
+| Priya        |    90 |          1 |
+| Arun         |    85 |          2 |
+| Anita        |    72 |          3 |
+| Sneha        |    60 |          4 |
+| Rahul        |    45 |          5 |
++--------------+-------+------------+
+5 rows in set (0.01 sec)
+3)
+mysql> SELECT C.Course_Name, L.Learner_Name, A.Score,
+    -> DENSE_RANK() OVER(PARTITION BY C.Course_ID ORDER BY A.Score DESC) AS Course_Rank
+    -> FROM Learner L
+    -> JOIN Enrollment E ON L.Learner_ID = E.Learner_ID
+    -> JOIN Course C ON E.Course_ID = C.Course_ID
+    -> JOIN Assessment_Score A ON L.Learner_ID = A.Learner_ID;
++---------------------+--------------+-------+-------------+
+| Course_Name         | Learner_Name | Score | Course_Rank |
++---------------------+--------------+-------+-------------+
+| Java Programming    | Arun         |    85 |           1 |
+| Java Programming    | Anita        |    72 |           2 |
+| Python Programming  | Rahul        |    45 |           1 |
+| Web Development     | Priya        |    90 |           1 |
+| Web Development     | Arun         |    85 |           2 |
+| Data Science        | Anita        |    72 |           1 |
+| Database Management | Rahul        |    45 |           1 |
++---------------------+--------------+-------+-------------+
+7 rows in set (0.33 sec)
+
+4) query try to add Trainer name also
+mysql> SELECT C.Course_Name, L.Learner_Name, T.Trainer_Name, A.Score,
+    -> DENSE_RANK() OVER(PARTITION BY C.Course_ID ORDER BY A.Score DESC) AS Course_Rank
+    -> FROM Learner L
+    -> JOIN Enrollment E ON L.Learner_ID = E.Learner_ID
+    -> JOIN Course C ON E.Course_ID = C.Course_ID
+    -> JOIN Assessment_Score A ON L.Learner_ID = A.Learner_ID
+    -> JOIN Batch B ON E.Batch_ID = B.Batch_ID
+    -> JOIN Trainer T ON B.Trainer_ID = T.Trainer_ID;
++--------------------+--------------+--------------+-------+-------------+
+| Course_Name        | Learner_Name | Trainer_Name | Score | Course_Rank |
++--------------------+--------------+--------------+-------+-------------+
+| Java Programming   | Arun         | Karthik      |    85 |           1 |
+| Java Programming   | Anita        | Karthik      |    72 |           2 |
+| Python Programming | Rahul        | Meena        |    45 |           1 |
+| Web Development    | Priya        | Suresh       |    90 |           1 |
+| Web Development    | Arun         | Suresh       |    85 |           2 |
+| Data Science       | Anita        | Meena        |    72 |           1 |
++--------------------+--------------+--------------+-------+-------------+
+6 rows in set (0.08 sec)
+
+mysql>

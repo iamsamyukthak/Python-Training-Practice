@@ -1,0 +1,44 @@
+// Display enrollment records along with learner details
+
+db.enrollments.aggregate([
+    {
+        $lookup: {
+            from: "learners",
+
+            // Pass learner_id from enrollments to the lookup pipeline
+            let: {
+                learnerId: "$learner_id"
+            },
+
+            pipeline: [
+                {
+                    $match: {
+                        $expr: {
+                            $eq: ["$learner_id", "$$learnerId"]
+                        }
+                    }
+                },
+                {
+                    // Select only learner name and city
+                    $project: {
+                        _id: 0,
+                        learner_name: 1,
+                        city: 1
+                    }
+                }
+            ],
+
+            // Store matching learner details in an array
+            as: "learner_details"
+        }
+    },
+
+    {
+        // Display learner ID and matching learner details
+        $project: {
+            _id: 0,
+            learner_id: 1,
+            learner_details: 1
+        }
+    }
+]);

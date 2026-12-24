@@ -1,0 +1,45 @@
+"NEW:
+CREATE / ALTER / DROP VIEW
+Simple vs complex views; updatable views and WITH CHECK OPTION
+Why views are used - reporting simplification, security (hiding columns/rows), abstraction over schema change
+Practical (capstone): vw_learner_progress, vw_course_utilization, vw_trainer_load - these same views are later read from Python through pyodbc
+UPDATED: the MongoDB analogue - a saved aggregation pipeline exposed as a view via db.createView()"
+ 
+Stored Procedures & Stored Functions	
+ 
+"NEW:
+Why stored programs exist - reuse, fewer round-trips, business rules close to the data, and the trade-offs
+CREATE PROCEDURE, CREATE FUNCTION, parameters IN (default) / OUTPUT / INOUT-style via OUTPUT parameters
+Variables (DECLARE), IF / CASE, WHILE loops inside routines
+Error handling with TRY...CATCH and THROW/RAISERROR
+Scalar functions vs table-valued functions vs procedures
+Calling procedures from the client now and from Python via pyodbc cursor.execute('{CALL ...}') later
+Practical (capstone): sp_enroll_learner (validates seat availability, inserts the enrollment and updates the seat count inside one transaction), sp_generate_batch_report, fn_attendance_percentage"
+ 
+Cursors	
+ 
+"NEW:
+What a cursor is; row-by-row processing vs set-based SQL and when each is justified
+DECLARE CURSOR, OPEN, FETCH NEXT FROM, CLOSE, DEALLOCATE and the @@FETCH_STATUS loop
+Cursor inside a stored procedure with a loop and an exit condition
+Cursor pitfalls - performance cost, forgetting to close/deallocate, infinite loops
+Practical (capstone): sp_flag_low_attendance - a cursor walks every learner in a batch, computes attendance %, and inserts a counselling follow-up row for anyone below 75%"
+
+
+Why do we use views?
+1. Data Security
+- Restricts users from accessing sensitive information.
+- Users can see only the columns or rows they are authorized to access.
+Example: An employee can see employee names and departments but cannot see their salaries.
+
+2. Data Abstraction
+- Hides the complexity of complicated SQL queries.
+- Users can access data without knowing how the underlying tables are structured.
+3. Simplifies Complex Queries
+
+- Instead of writing the same complex JOIN query repeatedly, we can create a view once and reuse it.
+
+4. Data Independence
+- Provides a layer between users and the actual database tables.
+- Certain changes to underlying tables can be hidden from users, provided the view remains compatible.
+
